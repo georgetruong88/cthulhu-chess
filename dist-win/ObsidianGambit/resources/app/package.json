@@ -1,0 +1,18 @@
+{
+  "name": "obsidian-gambit",
+  "productName": "Obsidian Gambit",
+  "version": "1.0.0",
+  "description": "Chess against Cthulhu on an obsidian board.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:linux": "electron-packager . obsidian-gambit --platform=linux --arch=x64 --out=dist --overwrite --ignore=\"^/node_modules$\" --ignore=\"^/dist$\" --ignore=\"^/\\.git$\" --ignore=\"^/\\.winebuild$\" --icon=build/icon.png",
+    "build:win": "./build-win.sh",
+    "build:all": "npm run build:linux && npm run build:win"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-packager": "^17.1.2"
+  }
+}

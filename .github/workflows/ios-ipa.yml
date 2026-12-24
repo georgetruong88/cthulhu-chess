@@ -1,0 +1,54 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - vendor/**
+      - ios/**
+      - .github/workflows/ios-ipa.yml
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stage web content into app bundle
+        run: |
+          mkdir -p ios/App/Web/vendor
+          cp index.html ios/App/Web/
+          cp vendor/three.min.js vendor/OrbitControls.js ios/App/Web/vendor/
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build (unsigned)
+        working-directory: ios
+        run: |
+          xcodebuild -project ObsidianGambit.xcodeproj \
+            -scheme ObsidianGambit \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+
+      - name: Package IPA
+        working-directory: ios
+        run: |
+          mkdir -p Payload
+          cp -R DerivedData/Build/Products/Release-iphoneos/ObsidianGambit.app Payload/
+          zip -qry ObsidianGambit-unsigned.ipa Payload
+          ls -la ObsidianGambit-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ObsidianGambit-ipa
+          path: ios/ObsidianGambit-unsigned.ipa

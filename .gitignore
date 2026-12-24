@@ -40,3 +40,13 @@ local.properties
 .DS_Store
 .idea/
 *.log
+
+# files >95MB (GitHub limit)
+/dist-win/ObsidianGambit/obsidian-gambit.exe
+
+# iOS CI generated
+ios/App/Web/
+ios/*.xcodeproj/
+ios/DerivedData/
+ios/Payload/
+ios/*.ipa
